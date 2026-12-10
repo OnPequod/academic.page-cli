@@ -67,7 +67,12 @@ homebrew_casks:
     repository:
       owner: OnPequod
       name: homebrew-tap
-      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
+      branch: main
+      # A deploy key on the tap with write access. Unlike a personal access
+      # token it does not expire; v0.20.0's tap update failed on an expired one.
+      git:
+        url: git@github.com:OnPequod/homebrew-tap.git
+        private_key: "{{ .Env.HOMEBREW_TAP_SSH_KEY }}"
     directory: Casks
     binaries: [academic-page]
     homepage: https://academic.page
