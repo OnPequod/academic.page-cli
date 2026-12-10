@@ -301,8 +301,8 @@ func TestAuditedEnums(t *testing.T) {
 	if enum, _ := term["enum"].([]any); len(enum) != 9 || !slices.Contains(enum, "q4") {
 		t.Errorf("courses update instances[].term enum = %v", term["enum"])
 	}
-	if _, ok := instances["items"].(map[string]any)["properties"].(map[string]any)["is_current"]; ok {
-		t.Error("read-only offering fields should not be inputs")
+	if _, ok := instances["items"].(map[string]any)["properties"].(map[string]any)["is_current"]; !ok {
+		t.Error("an offering's is_current should be an input: a row that leaves it out keeps the stored value")
 	}
 }
 

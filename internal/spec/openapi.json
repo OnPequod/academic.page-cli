@@ -318,7 +318,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Emails a link to the address. They accept by signing in, or by creating a free account, with that address. A second invitation to the same address replaces the first. Needs a plan that includes other people (Pro and Pro+); without it the answer is 422 `validation_failed`. Only the owner may invite an admin; an admin inviting one answers 403 `team_role_insufficient`. An account holds at most 20 people and open invitations besides its owner.",
+        "description": "Emails a link to the address. They accept by signing in, or by creating a free account, with that address. A second invitation to the same address replaces the first. Needs a plan that includes other people (Pro and Pro+); without it the answer is 422 `validation_failed`. Only the owner may invite an admin; an admin inviting one answers 403 `team_role_insufficient`. An account holds at most 20 people and open invitations besides its owner. An editor gets every site unless the request sends `site_ids`. `site_ids` without `all_sites` limits the editor to the listed sites. `all_sites: true` with a non-empty `site_ids` answers 422 `validation_failed`.",
         "requestBody": {
           "required": true,
           "content": {
@@ -410,7 +410,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Sets their role, and for an editor, every site or the sites listed. The owner cannot be changed. Only the owner changes an admin or makes someone one.",
+        "description": "Sets their role, and for an editor, every site or the sites listed. `site_ids` without `all_sites` limits the editor to the listed sites. `all_sites: true` with a non-empty `site_ids` answers 422 `validation_failed`. With both left out, their site access stays as it is. The owner cannot be changed. Only the owner changes an admin or makes someone one.",
         "requestBody": {
           "required": true,
           "content": {
@@ -10432,6 +10432,21 @@
           },
           "422": {
             "$ref": "#/components/responses/Error"
+          },
+          "200": {
+            "description": "The tag the site already has with this name.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ManagementTag"
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "requestBody": {
@@ -10443,7 +10458,8 @@
               }
             }
           }
-        }
+        },
+        "description": "A site has one tag for each name, whatever its case. A name the site already has answers 200 with that tag and creates nothing, so \"bayesian\" returns the tag \"Bayesian\". A new name answers 201."
       }
     },
     "/sites/{site}/tags/{tagId}": {
@@ -10552,7 +10568,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Renaming to a name another tag on the site has, in any case, answers 422."
       },
       "delete": {
         "tags": [
@@ -11642,7 +11659,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Texts attached to the lesson keep their places; the materials fill the places materials held.",
+        "description": "Texts attached to the lesson keep their places; the materials fill the places materials held. To move a material past a text, order both together with the lesson's items order.",
         "requestBody": {
           "required": true,
           "content": {
@@ -11813,6 +11830,370 @@
           },
           "422": {
             "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/sites/{site}/courses/{courseId}/lessons/{lessonId}/texts": {
+      "get": {
+        "tags": [
+          "Management"
+        ],
+        "summary": "List the course texts a lesson reads. Course sites only.",
+        "operationId": "manageListLessonTexts",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/site"
+          },
+          {
+            "$ref": "#/components/parameters/courseId"
+          },
+          {
+            "$ref": "#/components/parameters/lessonId"
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/managementPerPage"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of records.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ManagementLessonText"
+                      }
+                    },
+                    "links": {
+                      "$ref": "#/components/schemas/PaginationLinks"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "description": "These are the readings the Lessons page attaches from the course's texts and resources, each with its instructions. A reading with a file or link of its own is a material."
+      },
+      "post": {
+        "tags": [
+          "Management"
+        ],
+        "summary": "Attach one of the course's texts to the lesson, at the end",
+        "operationId": "manageCreateLessonText",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/site"
+          },
+          {
+            "$ref": "#/components/parameters/courseId"
+          },
+          {
+            "$ref": "#/components/parameters/lessonId"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ManagementLessonText"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "description": "Create the text first with the course's texts and resources, then attach it here with what to read, such as Chapters 4-5. A lesson lists a text once: attaching it again answers 422 and names the entry to update.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManagementLessonTextInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sites/{site}/courses/{courseId}/lessons/{lessonId}/texts/{textId}": {
+      "get": {
+        "tags": [
+          "Management"
+        ],
+        "summary": "Get a text attached to a lesson",
+        "operationId": "manageGetLessonText",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/site"
+          },
+          {
+            "$ref": "#/components/parameters/courseId"
+          },
+          {
+            "$ref": "#/components/parameters/lessonId"
+          },
+          {
+            "$ref": "#/components/parameters/textId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ManagementLessonText"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Management"
+        ],
+        "summary": "Update a text attached to a lesson",
+        "operationId": "manageUpdateLessonText",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/site"
+          },
+          {
+            "$ref": "#/components/parameters/courseId"
+          },
+          {
+            "$ref": "#/components/parameters/lessonId"
+          },
+          {
+            "$ref": "#/components/parameters/textId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ManagementLessonText"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManagementLessonTextUpdateInput"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Management"
+        ],
+        "summary": "Detach a text from a lesson",
+        "operationId": "manageDeleteLessonText",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/site"
+          },
+          {
+            "$ref": "#/components/parameters/courseId"
+          },
+          {
+            "$ref": "#/components/parameters/lessonId"
+          },
+          {
+            "$ref": "#/components/parameters/textId"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done."
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "description": "The course keeps the text. The lesson's other items are numbered again."
+      }
+    },
+    "/sites/{site}/courses/{courseId}/lessons/{lessonId}/items/order": {
+      "put": {
+        "tags": [
+          "Management"
+        ],
+        "summary": "Put a lesson's materials and texts in one order together",
+        "operationId": "manageReorderLessonItems",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/site"
+          },
+          {
+            "$ref": "#/components/parameters/courseId"
+          },
+          {
+            "$ref": "#/components/parameters/lessonId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of records.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ManagementLessonItem"
+                      }
+                    },
+                    "links": {
+                      "$ref": "#/components/schemas/PaginationLinks"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMeta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "description": "A lesson shows its materials and its texts in one list. Send every material and every text of the lesson once, in the order the lesson should show them; sort_order is numbered again from 1. A list that leaves an item out, repeats one, or names an item of another lesson is refused and nothing changes. The response lists the items in their new order, all of them on one page.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LessonItemsOrderInput"
+              }
+            }
           }
         }
       }
@@ -13211,6 +13592,16 @@
           "minimum": 1
         }
       },
+      "textId": {
+        "name": "textId",
+        "in": "path",
+        "required": true,
+        "description": "The ID of a text attached to a lesson, from the lesson's texts. Not the reference ID.",
+        "schema": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
       "assignmentId": {
         "name": "assignmentId",
         "in": "path",
@@ -13457,7 +13848,7 @@
               "object",
               "null"
             ],
-            "description": "The editor's ProseMirror (Tiptap) document. An image node's attrs include src, alt, data-caption, data-credit (creator or source), data-href (link target), data-size (small, text, or wide), and data-crop ({\"x\", \"y\", \"w\", \"h\"}: the part of the picture that shows, as fractions of its width and height; null shows all of it). The file itself is never cropped. An equation is an inlineMath node (in a line of text) or a blockMath node (on its own line). Its attrs.latex holds the LaTeX without dollar signs. A Framework artifact is an embed node with attrs provider (framework), url, embedUrl, document (the framework.embed/v1 JSON string), fetchedAt, label, and showTitle (default true; false hides the artifact's title). A tabset node holds tabPanel nodes and sits only at the top level of a document. Its attrs.sync (default true) means picking a tab switches other tabsets with a tab of the same name; false turns that off. Each tabPanel has attrs.label (the tab's name, such as Python) and holds blocks. A footnote is a footnote node in a line of text. Its attrs.note holds the note as one line of plain text of at most 2,000 characters, with links written [label](https://…) or as a bare address. Footnotes are numbered in document order. The number is not stored."
+            "description": "The editor's ProseMirror (Tiptap) document. An image node's attrs include src, alt, data-caption, data-credit (creator or source), data-href (link target), data-size (small, text, or wide), and data-crop ({\"x\", \"y\", \"w\", \"h\"}: the part of the picture that shows, as fractions of its width and height; null shows all of it). The file itself is never cropped. An equation is an inlineMath node (in a line of text) or a blockMath node (on its own line). Its attrs.latex holds the LaTeX without dollar signs. A Framework artifact is an embed node with attrs provider (framework), url, embedUrl, document (the framework.embed/v1 JSON string), fetchedAt, label, and showTitle (default true; false hides the artifact's title). A code block (codeBlockLowlight) has attrs.language, and may link to where its code lives: attrs.sourceHref, an http or https address such as a file on GitHub, and attrs.sourceLabel, the link's text (null shows the file's name from the address, such as priors.R). The link shows above the block. A tabset node holds tabPanel nodes and sits only at the top level of a document. Its attrs.sync (default true) means picking a tab switches other tabsets with a tab of the same name; false turns that off. Each tabPanel has attrs.label (the tab's name, such as Python) and holds blocks. A footnote is a footnote node in a line of text. Its attrs.note holds the note as plain text of at most 2,000 characters, with links written [label](https://…) or as a bare address. A newline is a line break, and a blank line starts a paragraph. Footnotes are numbered in document order. The number is not stored. A link mark's attrs.showIcon (true or null) puts the icon of the place the link goes before it, for GitHub, GitLab, ORCID, Google Scholar, LinkedIn, Bluesky, Twitter, YouTube, and a few others. The address decides which icon. Other addresses show none. A Twitter or X link shows the Twitter bird; showIcon \"x\" shows the X logo instead. A link mark's attrs.ref (\"post:12\" or \"page:7\") keeps a link to a post or page on the same site by ID, so it follows the item when its address changes; attrs.href holds the address it had when the link was made. An image node's data-link-ref does the same for its data-href."
           },
           "markdown": {
             "type": [
@@ -17468,6 +17859,19 @@
           "show_in_posts_list": {
             "type": "boolean",
             "description": "False keeps the post off the posts page, the homepage's recent posts, and the RSS feed. It stays public, in its series, on its tag pages, and in search."
+          },
+          "table_of_contents": {
+            "type": "boolean",
+            "description": "True shows a table of contents on the post: its headings, each linking to its place. The theme places it, beside the post on wide screens and folded above it on phones. It appears when the post has 3 or more headings at the levels table_of_contents_depth lists. False by default."
+          },
+          "table_of_contents_depth": {
+            "type": "integer",
+            "enum": [
+              2,
+              3,
+              4
+            ],
+            "description": "The deepest heading level the table of contents lists: 2 for heading 2 only, 3 for headings 2 and 3, 4 for headings 2 to 4. 3 by default."
           }
         }
       },
@@ -17504,7 +17908,7 @@
               "string",
               "null"
             ],
-            "description": "Standard input for content_structured: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language, horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is one line of plain text with links. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send content_markdown or content_structured, not both: a request with both is refused with 422 and the code validation_failed."
+            "description": "Standard input for content_structured: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language (Quarto's ```{r} names the language too, and Pandoc's ```{.r source=\"https://github.com/…/priors.R\" filename=\"priors.R\"} links the block to where its code lives, with filename as the link's text), horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is plain text with links. It keeps its hard line breaks and its paragraphs. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send content_markdown or content_structured, not both: a request with both is refused with 422 and the code validation_failed."
           },
           "meta_title": {
             "type": [
@@ -17560,6 +17964,19 @@
           "show_in_posts_list": {
             "type": "boolean",
             "description": "False keeps the post off the posts page, the homepage's recent posts, and the RSS feed, while it stays public. True when left out of a new post."
+          },
+          "table_of_contents": {
+            "type": "boolean",
+            "description": "True shows a table of contents on the post: its headings, each linking to its place. The theme places it, beside the post on wide screens and folded above it on phones. It appears when the post has 3 or more headings at the levels table_of_contents_depth lists. False by default."
+          },
+          "table_of_contents_depth": {
+            "type": "integer",
+            "enum": [
+              2,
+              3,
+              4
+            ],
+            "description": "The deepest heading level the table of contents lists: 2 for heading 2 only, 3 for headings 2 and 3, 4 for headings 2 to 4. 3 by default."
           }
         },
         "additionalProperties": false
@@ -17660,6 +18077,13 @@
             "type": "integer",
             "description": "Goes up each time the record is saved. Send it back on PATCH to refuse the write if the record changed since you read it."
           },
+          "tag_ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "description": "The IDs of the record's tags."
+          },
           "featured_media_id": {
             "type": [
               "integer",
@@ -17694,7 +18118,8 @@
             "type": [
               "integer",
               "null"
-            ]
+            ],
+            "description": "The page this one sits under, or null for the top level. Pages nest three levels deep at most, and a page's child pages move with it. The page itself, one of its own child pages, and a page in the trash are refused."
           },
           "title": {
             "type": "string"
@@ -17722,7 +18147,7 @@
               "string",
               "null"
             ],
-            "description": "Standard input for content_structured: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language, horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is one line of plain text with links. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send content_markdown or content_structured, not both: a request with both is refused with 422 and the code validation_failed."
+            "description": "Standard input for content_structured: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language (Quarto's ```{r} names the language too, and Pandoc's ```{.r source=\"https://github.com/…/priors.R\" filename=\"priors.R\"} links the block to where its code lives, with filename as the link's text), horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is plain text with links. It keeps its hard line breaks and its paragraphs. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send content_markdown or content_structured, not both: a request with both is refused with 422 and the code validation_failed."
           },
           "meta_title": {
             "type": [
@@ -17750,6 +18175,16 @@
             ],
             "minimum": 0,
             "description": "The edit_version you read. When the record has been saved since, the write is refused with 409 and the code edit_conflict, and nothing changes. Leave it out, or send null, to write regardless."
+          },
+          "tag_ids": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "integer"
+            },
+            "description": "Tag IDs from this site, replacing the record's tags. Leave out to keep them; send [] to remove them all."
           },
           "featured_media_id": {
             "type": [
@@ -17944,7 +18379,7 @@
               "string",
               "null"
             ],
-            "description": "Standard input for content_structured: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language, horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is one line of plain text with links. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send content_markdown or content_structured, not both: a request with both is refused with 422 and the code validation_failed."
+            "description": "Standard input for content_structured: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language (Quarto's ```{r} names the language too, and Pandoc's ```{.r source=\"https://github.com/…/priors.R\" filename=\"priors.R\"} links the block to where its code lives, with filename as the link's text), horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is plain text with links. It keeps its hard line breaks and its paragraphs. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send content_markdown or content_structured, not both: a request with both is refused with 422 and the code validation_failed."
           },
           "links": {
             "type": "array",
@@ -18347,7 +18782,7 @@
               "integer",
               "null"
             ],
-            "description": "Sets the issued date, with month and day when sent."
+            "description": "The year of the issued date. When updating, the stored month and day are kept unless they are sent too. Null clears the whole date."
           },
           "month": {
             "type": [
@@ -18355,7 +18790,8 @@
               "null"
             ],
             "minimum": 1,
-            "maximum": 12
+            "maximum": 12,
+            "description": "The month of the issued date. Needs a year, stored or sent. Null clears the month and the day."
           },
           "day": {
             "type": [
@@ -18363,7 +18799,8 @@
               "null"
             ],
             "minimum": 1,
-            "maximum": 31
+            "maximum": 31,
+            "description": "The day of the issued date. Needs a month, stored or sent. Null clears the day."
           },
           "container_title": {
             "type": [
@@ -18429,7 +18866,7 @@
               "string",
               "null"
             ],
-            "description": "Standard input for description: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language, horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is one line of plain text with links. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send description_markdown or description, not both: a request with both is refused with 422 and the code validation_failed."
+            "description": "Standard input for description: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language (Quarto's ```{r} names the language too, and Pandoc's ```{.r source=\"https://github.com/…/priors.R\" filename=\"priors.R\"} links the block to where its code lives, with filename as the link's text), horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is plain text with links. It keeps its hard line breaks and its paragraphs. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send description_markdown or description, not both: a request with both is refused with 422 and the code validation_failed."
           },
           "official_url": {
             "type": [
@@ -18555,7 +18992,7 @@
               "integer",
               "null"
             ],
-            "description": "Sets the issued date, with month and day when sent."
+            "description": "The year of the issued date. When updating, the stored month and day are kept unless they are sent too. Null clears the whole date."
           },
           "month": {
             "type": [
@@ -18563,7 +19000,8 @@
               "null"
             ],
             "minimum": 1,
-            "maximum": 12
+            "maximum": 12,
+            "description": "The month of the issued date. Needs a year, stored or sent. Null clears the month and the day."
           },
           "day": {
             "type": [
@@ -18571,7 +19009,8 @@
               "null"
             ],
             "minimum": 1,
-            "maximum": 31
+            "maximum": 31,
+            "description": "The day of the issued date. Needs a month, stored or sent. Null clears the day."
           },
           "container_title": {
             "type": [
@@ -18637,7 +19076,7 @@
               "string",
               "null"
             ],
-            "description": "Standard input for description: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language, horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is one line of plain text with links. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send description_markdown or description, not both: a request with both is refused with 422 and the code validation_failed."
+            "description": "Standard input for description: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language (Quarto's ```{r} names the language too, and Pandoc's ```{.r source=\"https://github.com/…/priors.R\" filename=\"priors.R\"} links the block to where its code lives, with filename as the link's text), horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is plain text with links. It keeps its hard line breaks and its paragraphs. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send description_markdown or description, not both: a request with both is refused with 422 and the code validation_failed."
           },
           "official_url": {
             "type": [
@@ -19467,14 +19906,14 @@
           },
           "all_sites": {
             "type": "boolean",
-            "description": "For an editor: true for every site, including sites added later (the default); false for the sites in site_ids. Admins always have every site."
+            "description": "For an editor: true for every site, including sites added later; false for the sites in site_ids. Left out, it is false when site_ids is sent and true otherwise. true with a non-empty site_ids answers 422 `validation_failed`. Admins always have every site."
           },
           "site_ids": {
             "type": "array",
             "items": {
               "type": "integer"
             },
-            "description": "The account's sites an editor works on when all_sites is false. At least one."
+            "description": "The account's sites an editor works on. At least one. Sent without all_sites, it limits the editor to these sites."
           }
         }
       },
@@ -19494,14 +19933,14 @@
           },
           "all_sites": {
             "type": "boolean",
-            "description": "For an editor: true for every site, false for the sites in site_ids. Left out, the person keeps the site access they have."
+            "description": "For an editor: true for every site, false for the sites in site_ids. Left out, it is false when site_ids is sent. With both left out, the person keeps the site access they have. true with a non-empty site_ids answers 422 `validation_failed`."
           },
           "site_ids": {
             "type": "array",
             "items": {
               "type": "integer"
             },
-            "description": "The sites an editor works on when all_sites is false. Left out, the current list stays."
+            "description": "The sites an editor works on. At least one. Sent without all_sites, it limits the editor to these sites. Left out, the current list stays."
           }
         }
       },
@@ -20063,7 +20502,7 @@
                     "string",
                     "null"
                   ],
-                  "description": "Internal destination: home, section:<name> (bio, posts, projects, talks, publications, lab_members, courses, honors, service, memberships, grants, media_appearances), or <kind>:<id> for a published page, post, series (a series of posts), project, talk, or course, or a publication, such as project:12. Null for a group or a link to another website."
+                  "description": "Internal destination: home, section:<name> (bio, posts, projects, talks, publications, lab_members, courses, honors, service, memberships, grants, media_appearances), or <kind>:<id> for a published page, post, series (a series of posts), project, talk, or course, or a publication, such as project:12. An item the menu already links to is accepted in any state, so a menu can be sent back as it was read. Null for a group or a link to another website."
                 },
                 "url": {
                   "type": [
@@ -20085,7 +20524,7 @@
                     "string",
                     "null"
                   ],
-                  "description": "Reason the public site hides the item right now, such as a section with nothing published. Null when it shows."
+                  "description": "Reason the public site hides the item right now, such as \"Hidden: no talks yet\" for a section with nothing published, or \"Hidden: this page is a draft\" for a link to one page, post, series, project, talk, or course that is a draft, scheduled, or in the trash. The item stays in the menu and shows again when its target is published. Null when it shows."
                 },
                 "separator": {
                   "type": "boolean",
@@ -20139,7 +20578,7 @@
                           "string",
                           "null"
                         ],
-                        "description": "Internal destination: home, section:<name> (bio, posts, projects, talks, publications, lab_members, courses, honors, service, memberships, grants, media_appearances), or <kind>:<id> for a published page, post, series (a series of posts), project, talk, or course, or a publication, such as project:12. Null for a group or a link to another website."
+                        "description": "Internal destination: home, section:<name> (bio, posts, projects, talks, publications, lab_members, courses, honors, service, memberships, grants, media_appearances), or <kind>:<id> for a published page, post, series (a series of posts), project, talk, or course, or a publication, such as project:12. An item the menu already links to is accepted in any state, so a menu can be sent back as it was read. Null for a group or a link to another website."
                       },
                       "url": {
                         "type": [
@@ -20161,7 +20600,7 @@
                           "string",
                           "null"
                         ],
-                        "description": "Reason the public site hides the item right now, such as a section with nothing published. Null when it shows."
+                        "description": "Reason the public site hides the item right now, such as \"Hidden: no talks yet\" for a section with nothing published, or \"Hidden: this page is a draft\" for a link to one page, post, series, project, talk, or course that is a draft, scheduled, or in the trash. The item stays in the menu and shows again when its target is published. Null when it shows."
                       },
                       "separator": {
                         "type": "boolean",
@@ -20203,7 +20642,7 @@
                     "string",
                     "null"
                   ],
-                  "description": "Internal destination: home, section:<name> (bio, posts, projects, talks, publications, lab_members, courses, honors, service, memberships, grants, media_appearances), or <kind>:<id> for a published page, post, series (a series of posts), project, talk, or course, or a publication, such as project:12."
+                  "description": "Internal destination: home, section:<name> (bio, posts, projects, talks, publications, lab_members, courses, honors, service, memberships, grants, media_appearances), or <kind>:<id> for a published page, post, series (a series of posts), project, talk, or course, or a publication, such as project:12. An item the menu already links to is accepted in any state, so a menu can be sent back as it was read."
                 },
                 "url": {
                   "type": [
@@ -20254,7 +20693,7 @@
                           "string",
                           "null"
                         ],
-                        "description": "Internal destination: home, section:<name> (bio, posts, projects, talks, publications, lab_members, courses, honors, service, memberships, grants, media_appearances), or <kind>:<id> for a published page, post, series (a series of posts), project, talk, or course, or a publication, such as project:12."
+                        "description": "Internal destination: home, section:<name> (bio, posts, projects, talks, publications, lab_members, courses, honors, service, memberships, grants, media_appearances), or <kind>:<id> for a published page, post, series (a series of posts), project, talk, or course, or a publication, such as project:12. An item the menu already links to is accepted in any state, so a menu can be sent back as it was read."
                       },
                       "url": {
                         "type": [
@@ -20767,7 +21206,7 @@
               "string",
               "null"
             ],
-            "description": "Standard input for content_structured: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language, horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is one line of plain text with links. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send content_markdown or content_structured, not both: a request with both is refused with 422 and the code validation_failed."
+            "description": "Standard input for content_structured: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language (Quarto's ```{r} names the language too, and Pandoc's ```{.r source=\"https://github.com/…/priors.R\" filename=\"priors.R\"} links the block to where its code lives, with filename as the link's text), horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is plain text with links. It keeps its hard line breaks and its paragraphs. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send content_markdown or content_structured, not both: a request with both is refused with 422 and the code validation_failed."
           },
           "meta_title": {
             "type": [
@@ -21447,7 +21886,7 @@
               "string",
               "null"
             ],
-            "description": "Standard input for summary: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language, horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is one line of plain text with links. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send summary_markdown or summary, not both: a request with both is refused with 422 and the code validation_failed."
+            "description": "Standard input for summary: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language (Quarto's ```{r} names the language too, and Pandoc's ```{.r source=\"https://github.com/…/priors.R\" filename=\"priors.R\"} links the block to where its code lives, with filename as the link's text), horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is plain text with links. It keeps its hard line breaks and its paragraphs. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send summary_markdown or summary, not both: a request with both is refused with 422 and the code validation_failed."
           },
           "body": {
             "type": [
@@ -21462,7 +21901,7 @@
               "string",
               "null"
             ],
-            "description": "Standard input for body: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language, horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is one line of plain text with links. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send body_markdown or body, not both: a request with both is refused with 422 and the code validation_failed."
+            "description": "Standard input for body: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language (Quarto's ```{r} names the language too, and Pandoc's ```{.r source=\"https://github.com/…/priors.R\" filename=\"priors.R\"} links the block to where its code lives, with filename as the link's text), horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is plain text with links. It keeps its hard line breaks and its paragraphs. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send body_markdown or body, not both: a request with both is refused with 422 and the code validation_failed."
           },
           "edit_version": {
             "type": [
@@ -23218,7 +23657,7 @@
               "string",
               "null"
             ],
-            "description": "Standard input for abstract_structured: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language, horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is one line of plain text with links. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send abstract_markdown or abstract_structured, not both: a request with both is refused with 422 and the code validation_failed."
+            "description": "Standard input for abstract_structured: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language (Quarto's ```{r} names the language too, and Pandoc's ```{.r source=\"https://github.com/…/priors.R\" filename=\"priors.R\"} links the block to where its code lives, with filename as the link's text), horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is plain text with links. It keeps its hard line breaks and its paragraphs. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send abstract_markdown or abstract_structured, not both: a request with both is refused with 422 and the code validation_failed."
           },
           "speaker_name": {
             "type": [
@@ -23692,7 +24131,7 @@
       },
       "CourseOffering": {
         "type": "object",
-        "description": "One offering of a course. Rows with nothing in them are dropped. starts_on, ends_on, and is_current are read here and cleared when instances is sent, as the course editor does.",
+        "description": "One offering of a course. Rows with nothing in them are dropped. The list sent replaces the stored one. A row that leaves out starts_on, ends_on, or is_current keeps the value stored for the offering with the same term and year; send null to clear a date.",
         "required": [
           "term"
         ],
@@ -23742,7 +24181,7 @@
               "null"
             ],
             "format": "date",
-            "readOnly": true
+            "description": "First day of the offering, as 2026-08-24. Not after ends_on."
           },
           "ends_on": {
             "type": [
@@ -23750,11 +24189,11 @@
               "null"
             ],
             "format": "date",
-            "readOnly": true
+            "description": "Last day of the offering."
           },
           "is_current": {
             "type": "boolean",
-            "readOnly": true
+            "description": "Marks an offering with no dates as the one running now. An offering with dates is current between them."
           }
         }
       },
@@ -23884,7 +24323,7 @@
               "string",
               "null"
             ],
-            "description": "Standard input for content_structured: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language, horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is one line of plain text with links. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send content_markdown or content_structured, not both: a request with both is refused with 422 and the code validation_failed."
+            "description": "Standard input for content_structured: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language (Quarto's ```{r} names the language too, and Pandoc's ```{.r source=\"https://github.com/…/priors.R\" filename=\"priors.R\"} links the block to where its code lives, with filename as the link's text), horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is plain text with links. It keeps its hard line breaks and its paragraphs. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send content_markdown or content_structured, not both: a request with both is refused with 422 and the code validation_failed."
           },
           "instances": {
             "type": [
@@ -24106,7 +24545,7 @@
           },
           "member_type": {
             "type": "string",
-            "description": "Decides where the person appears in the list: principal_investigator, faculty, staff, postdoc, graduate_student, undergraduate, member, collaborator."
+            "description": "Places a new person in the list, after the last person of the same or an earlier type: principal_investigator, faculty, staff, postdoc, graduate_student, undergraduate, member, collaborator. The order set by PUT /lab-members/order decides where people appear after that."
           },
           "bio_structured": {
             "type": [
@@ -24255,7 +24694,7 @@
               "string",
               "null"
             ],
-            "description": "Standard input for bio_structured: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language, horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is one line of plain text with links. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send bio_markdown or bio_structured, not both: a request with both is refused with 422 and the code validation_failed."
+            "description": "Standard input for bio_structured: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language (Quarto's ```{r} names the language too, and Pandoc's ```{.r source=\"https://github.com/…/priors.R\" filename=\"priors.R\"} links the block to where its code lives, with filename as the link's text), horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is plain text with links. It keeps its hard line breaks and its paragraphs. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send bio_markdown or bio_structured, not both: a request with both is refused with 422 and the code validation_failed."
           },
           "email": {
             "type": [
@@ -24378,7 +24817,7 @@
       },
       "ManagementTagInput": {
         "type": "object",
-        "description": "A name, unique on the site whatever its case. Renaming keeps the slug.",
+        "description": "A name, unique on the site whatever its case. Creating a name the site already has returns that tag. Renaming keeps the slug.",
         "required": [
           "name"
         ],
@@ -24575,7 +25014,7 @@
               "string",
               "null"
             ],
-            "description": "Standard input for description: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language, horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is one line of plain text with links. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send description_markdown or description, not both: a request with both is refused with 422 and the code validation_failed."
+            "description": "Standard input for description: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language (Quarto's ```{r} names the language too, and Pandoc's ```{.r source=\"https://github.com/…/priors.R\" filename=\"priors.R\"} links the block to where its code lives, with filename as the link's text), horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is plain text with links. It keeps its hard line breaks and its paragraphs. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send description_markdown or description, not both: a request with both is refused with 422 and the code validation_failed."
           },
           "study_type": {
             "type": [
@@ -25134,6 +25573,180 @@
         },
         "additionalProperties": false
       },
+      "ManagementLessonText": {
+        "type": "object",
+        "description": "One of the course's texts and resources, attached to a lesson as a reading.",
+        "required": [
+          "id",
+          "course_id",
+          "lesson_id",
+          "reference_id",
+          "reference_title",
+          "required_note",
+          "sort_order",
+          "edit_version",
+          "created_at",
+          "updated_at"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "course_id": {
+            "type": "integer"
+          },
+          "lesson_id": {
+            "type": "integer"
+          },
+          "reference_id": {
+            "type": "integer",
+            "description": "The text or resource, one of the course's references."
+          },
+          "reference_title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The text's title. Null while the text is in the trash."
+          },
+          "required_note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Instructions shown with the reading on the course site, such as the chapters or pages to read."
+          },
+          "sort_order": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The text's place in the lesson, in one order with the lesson's materials."
+          },
+          "edit_version": {
+            "type": "integer",
+            "description": "Counts saves. Send it back with a PATCH to have a newer save refused with 409 edit_conflict."
+          },
+          "created_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "ManagementLessonTextInput": {
+        "type": "object",
+        "description": "A create needs reference_id. A PATCH changes only the fields sent.",
+        "required": [
+          "reference_id"
+        ],
+        "properties": {
+          "reference_id": {
+            "type": "integer",
+            "description": "One of this course's texts and resources. A lesson lists each text once."
+          },
+          "required_note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Instructions shown with the reading, such as Chapters 4-5. Null removes them."
+          },
+          "edit_version": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "The edit_version you read. A newer save answers 409 edit_conflict and writes nothing. Leave it out, or send null, to save regardless."
+          }
+        },
+        "additionalProperties": false
+      },
+      "ManagementLessonItem": {
+        "type": "object",
+        "description": "A material or a text in a lesson's list.",
+        "required": [
+          "type",
+          "id",
+          "title",
+          "sort_order",
+          "edit_version"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "material",
+              "text"
+            ]
+          },
+          "id": {
+            "type": "integer",
+            "description": "A material ID or a lesson text ID, by type."
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The material's title, or the title of the text."
+          },
+          "sort_order": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "edit_version": {
+            "type": "integer",
+            "description": "Counts saves. Send it back with a PATCH to have a newer save refused with 409 edit_conflict."
+          }
+        }
+      },
+      "LessonItemsOrderInput": {
+        "type": "object",
+        "description": "Every material and text of the lesson, once each, in the new order.",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "id"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "material",
+                    "text"
+                  ]
+                },
+                "id": {
+                  "type": "integer",
+                  "description": "A material ID or a lesson text ID, by type."
+                }
+              }
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "ManagementCourseAssignment": {
         "type": "object",
         "description": "An assignment, draft or published.",
@@ -25214,7 +25827,7 @@
               "null"
             ],
             "format": "date-time",
-            "description": "The end of the due date."
+            "description": "The end of the due date in the site's timezone."
           },
           "file_media_id": {
             "type": [
@@ -25293,7 +25906,7 @@
               "string",
               "null"
             ],
-            "description": "Standard input for content_structured: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language, horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is one line of plain text with links. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send content_markdown or content_structured, not both: a request with both is refused with 422 and the code validation_failed."
+            "description": "Standard input for content_structured: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language (Quarto's ```{r} names the language too, and Pandoc's ```{.r source=\"https://github.com/…/priors.R\" filename=\"priors.R\"} links the block to where its code lives, with filename as the link's text), horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is plain text with links. It keeps its hard line breaks and its paragraphs. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send content_markdown or content_structured, not both: a request with both is refused with 422 and the code validation_failed."
           },
           "lesson_id": {
             "type": [
@@ -25531,7 +26144,7 @@
           "null"
         ],
         "maxLength": 1000000,
-        "description": "Rich text as Markdown, converted to the editor's document on the server. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language, horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is one line of plain text with links. Other formatting in a note is dropped. Raw HTML is kept as plain text. Null clears the field."
+        "description": "Rich text as Markdown, converted to the editor's document on the server. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language (Quarto's ```{r} names the language too, and Pandoc's ```{.r source=\"https://github.com/…/priors.R\" filename=\"priors.R\"} links the block to where its code lives, with filename as the link's text), horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is plain text with links. It keeps its hard line breaks and its paragraphs. Other formatting in a note is dropped. Raw HTML is kept as plain text. Null clears the field."
       },
       "ManagementTrashItem": {
         "type": "object",
@@ -25848,7 +26461,7 @@
               "string",
               "null"
             ],
-            "description": "Standard input for content_structured: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language, horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is one line of plain text with links. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send content_markdown or content_structured, not both: a request with both is refused with 422 and the code validation_failed."
+            "description": "Standard input for content_structured: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language (Quarto's ```{r} names the language too, and Pandoc's ```{.r source=\"https://github.com/…/priors.R\" filename=\"priors.R\"} links the block to where its code lives, with filename as the link's text), horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is plain text with links. It keeps its hard line breaks and its paragraphs. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send content_markdown or content_structured, not both: a request with both is refused with 422 and the code validation_failed."
           },
           "meta_title": {
             "type": [
@@ -25904,6 +26517,19 @@
           "show_in_posts_list": {
             "type": "boolean",
             "description": "False keeps the post off the posts page, the homepage's recent posts, and the RSS feed, while it stays public. True when left out of a new post."
+          },
+          "table_of_contents": {
+            "type": "boolean",
+            "description": "True shows a table of contents on the post: its headings, each linking to its place. The theme places it, beside the post on wide screens and folded above it on phones. It appears when the post has 3 or more headings at the levels table_of_contents_depth lists. False by default."
+          },
+          "table_of_contents_depth": {
+            "type": "integer",
+            "enum": [
+              2,
+              3,
+              4
+            ],
+            "description": "The deepest heading level the table of contents lists: 2 for heading 2 only, 3 for headings 2 and 3, 4 for headings 2 to 4. 3 by default."
           }
         },
         "additionalProperties": false
@@ -25915,7 +26541,8 @@
             "type": [
               "integer",
               "null"
-            ]
+            ],
+            "description": "The page this one sits under, or null for the top level. Pages nest three levels deep at most, and a page's child pages move with it. The page itself, one of its own child pages, and a page in the trash are refused."
           },
           "title": {
             "type": "string"
@@ -25943,7 +26570,7 @@
               "string",
               "null"
             ],
-            "description": "Standard input for content_structured: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language, horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is one line of plain text with links. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send content_markdown or content_structured, not both: a request with both is refused with 422 and the code validation_failed."
+            "description": "Standard input for content_structured: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language (Quarto's ```{r} names the language too, and Pandoc's ```{.r source=\"https://github.com/…/priors.R\" filename=\"priors.R\"} links the block to where its code lives, with filename as the link's text), horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is plain text with links. It keeps its hard line breaks and its paragraphs. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send content_markdown or content_structured, not both: a request with both is refused with 422 and the code validation_failed."
           },
           "meta_title": {
             "type": [
@@ -25971,6 +26598,16 @@
             ],
             "minimum": 0,
             "description": "The edit_version you read. When the record has been saved since, the write is refused with 409 and the code edit_conflict, and nothing changes. Leave it out, or send null, to write regardless."
+          },
+          "tag_ids": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "integer"
+            },
+            "description": "Tag IDs from this site, replacing the record's tags. Leave out to keep them; send [] to remove them all."
           },
           "featured_media_id": {
             "type": [
@@ -26012,7 +26649,7 @@
               "string",
               "null"
             ],
-            "description": "Standard input for content_structured: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language, horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is one line of plain text with links. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send content_markdown or content_structured, not both: a request with both is refused with 422 and the code validation_failed."
+            "description": "Standard input for content_structured: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language (Quarto's ```{r} names the language too, and Pandoc's ```{.r source=\"https://github.com/…/priors.R\" filename=\"priors.R\"} links the block to where its code lives, with filename as the link's text), horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is plain text with links. It keeps its hard line breaks and its paragraphs. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send content_markdown or content_structured, not both: a request with both is refused with 422 and the code validation_failed."
           },
           "links": {
             "type": "array",
@@ -26123,7 +26760,7 @@
               "string",
               "null"
             ],
-            "description": "Standard input for content_structured: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language, horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is one line of plain text with links. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send content_markdown or content_structured, not both: a request with both is refused with 422 and the code validation_failed."
+            "description": "Standard input for content_structured: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language (Quarto's ```{r} names the language too, and Pandoc's ```{.r source=\"https://github.com/…/priors.R\" filename=\"priors.R\"} links the block to where its code lives, with filename as the link's text), horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is plain text with links. It keeps its hard line breaks and its paragraphs. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send content_markdown or content_structured, not both: a request with both is refused with 422 and the code validation_failed."
           },
           "meta_title": {
             "type": [
@@ -26736,7 +27373,7 @@
               "string",
               "null"
             ],
-            "description": "Standard input for bio_structured: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language, horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is one line of plain text with links. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send bio_markdown or bio_structured, not both: a request with both is refused with 422 and the code validation_failed."
+            "description": "Standard input for bio_structured: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language (Quarto's ```{r} names the language too, and Pandoc's ```{.r source=\"https://github.com/…/priors.R\" filename=\"priors.R\"} links the block to where its code lives, with filename as the link's text), horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is plain text with links. It keeps its hard line breaks and its paragraphs. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send bio_markdown or bio_structured, not both: a request with both is refused with 422 and the code validation_failed."
           },
           "email": {
             "type": [
@@ -26814,7 +27451,7 @@
       },
       "ManagementTagUpdateInput": {
         "type": "object",
-        "description": "A name, unique on the site whatever its case. Renaming keeps the slug.",
+        "description": "A name, unique on the site whatever its case. Creating a name the site already has returns that tag. Renaming keeps the slug.",
         "properties": {
           "name": {
             "type": "string"
@@ -26912,6 +27549,32 @@
         },
         "additionalProperties": false
       },
+      "ManagementLessonTextUpdateInput": {
+        "type": "object",
+        "description": "A create needs reference_id. A PATCH changes only the fields sent.",
+        "properties": {
+          "reference_id": {
+            "type": "integer",
+            "description": "One of this course's texts and resources. A lesson lists each text once."
+          },
+          "required_note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Instructions shown with the reading, such as Chapters 4-5. Null removes them."
+          },
+          "edit_version": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "The edit_version you read. A newer save answers 409 edit_conflict and writes nothing. Leave it out, or send null, to save regardless."
+          }
+        },
+        "additionalProperties": false
+      },
       "ManagementCourseAssignmentUpdateInput": {
         "type": "object",
         "description": "A create needs a title. A PATCH changes only the fields sent. Each save records a revision.",
@@ -26932,7 +27595,7 @@
               "string",
               "null"
             ],
-            "description": "Standard input for content_structured: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language, horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is one line of plain text with links. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send content_markdown or content_structured, not both: a request with both is refused with 422 and the code validation_failed."
+            "description": "Standard input for content_structured: Markdown, converted on the server and saved as a structured document. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language (Quarto's ```{r} names the language too, and Pandoc's ```{.r source=\"https://github.com/…/priors.R\" filename=\"priors.R\"} links the block to where its code lives, with filename as the link's text), horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is plain text with links. It keeps its hard line breaks and its paragraphs. Other formatting in a note is dropped. Raw HTML is kept as plain text. Send content_markdown or content_structured, not both: a request with both is refused with 422 and the code validation_failed."
           },
           "lesson_id": {
             "type": [

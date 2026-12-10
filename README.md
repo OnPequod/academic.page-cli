@@ -47,6 +47,7 @@ academic-page key show                      # what this key may do
 academic-page publications import --bibtex-file refs.bib --preview
 academic-page publications import --bibtex-file refs.bib --select 0,smith2024
 academic-page course-lessons list 3         # lessons of course 3
+academic-page lesson-texts create 3 7 --reference-id 12 --required-note "Chapters 4-5"   # lesson 7 reads one of the course's texts
 academic-page navigation get header         # the header menu, with each item's target
 academic-page navigation update header --data @menu.json   # replace the whole header menu
 academic-page navigation update header --data '{"items":[{"target":"section:projects","dropdown":"recent","dropdown_limit":6}]}'
@@ -65,6 +66,7 @@ academic-page posts update 12 --publish
 academic-page post-series create --title "Learning mixed models" --content-file intro.md --publish
 academic-page post-series set-posts 3 --post-ids 12,15,18   # the series' posts, in order
 academic-page posts update 12 --show-in-posts-list=false    # only in its series, off the posts page and the feed
+academic-page posts update 12 --table-of-contents --table-of-contents-depth 2   # list the post's heading 2s beside it
 academic-page bluesky-handle update --did did:plc:kl3vsthiwyiov5c7n7lt2df3   # use the site's address as your Bluesky handle
 academic-page post-settings update --feed-enabled           # publish an RSS feed of the posts at /feed.xml
 academic-page profile-links update 7 --show-in-top-bar      # show a link as an icon at the top right of every page
@@ -175,7 +177,7 @@ With `--json`, errors go to stderr as `{"error": {"code", "message", "status", "
 
 ## What the API covers
 
-Reads and writes: the profile (with degrees, positions, honors, service, memberships, grants, media appearances, mentees, and links), posts and post series, pages, projects, publications (including BibTeX import), talks, courses (with Course Info on course sites) and their lessons, materials, assignments, and references, lab members, study details, tags, and media. Reads only: sites, the manifest, and the BibTeX export. Records with drafts take `--drafts` on reads; the others take `--manage` for the management view, which includes `edit_version`. Pass `--edit-version` on updates so a change made elsewhere since you read the record returns a conflict (exit code 10) instead of being overwritten.
+Reads and writes: the profile (with degrees, positions, honors, service, memberships, grants, media appearances, mentees, and links), posts and post series, pages, projects, publications (including BibTeX import), talks, courses (with Course Info on course sites) and their lessons, materials, lesson texts, assignments, and references, lab members, study details, tags, and media. Reads only: sites, the manifest, and the BibTeX export. Records with drafts take `--drafts` on reads; the others take `--manage` for the management view, which includes `edit_version`. Pass `--edit-version` on updates so a change made elsewhere since you read the record returns a conflict (exit code 10) instead of being overwritten.
 
 A page published without a slug gets one from its title; a slug another page under the same parent already uses is refused with 422 under `slug`.
 

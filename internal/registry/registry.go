@@ -194,6 +194,7 @@ var Groups = []Group{
 	{"courses", "Courses"},
 	{"course-lessons", "Lessons in a course"},
 	{"lesson-materials", "Materials in a lesson"},
+	{"lesson-texts", "Course texts a lesson reads"},
 	{"course-assignments", "Assignments in a course"},
 	{"course-references", "References (readings) in a course"},
 	{"lab-members", "Lab members (the study team on study sites)"},
@@ -391,6 +392,13 @@ var table = []entry{
 	{group: "lesson-materials", name: "update", short: "Update a material", op: "manageUpdateCourseMaterial", kind: KindWrite, parents: lesson},
 	{group: "lesson-materials", name: "delete", short: "Delete a material", op: "manageDeleteCourseMaterial", kind: KindDelete, parents: lesson},
 	{group: "lesson-materials", name: "reorder", short: "Set the order of a lesson's materials", op: "manageReorderCourseMaterials", kind: KindWrite, parents: lesson},
+	{group: "lesson-materials", name: "reorder-all", short: "Put a lesson's materials and texts in one order together", op: "manageReorderLessonItems", kind: KindWrite, parents: lesson},
+
+	{group: "lesson-texts", name: "list", short: "List the course texts a lesson reads", op: "manageListLessonTexts", parents: lesson},
+	{group: "lesson-texts", name: "get", short: "Show a text attached to a lesson", op: "manageGetLessonText", parents: lesson},
+	{group: "lesson-texts", name: "create", short: "Attach one of the course's texts to a lesson, at the end", op: "manageCreateLessonText", kind: KindWrite, parents: lesson},
+	{group: "lesson-texts", name: "update", short: "Update a text attached to a lesson", op: "manageUpdateLessonText", kind: KindWrite, parents: lesson},
+	{group: "lesson-texts", name: "delete", short: "Detach a text from a lesson", op: "manageDeleteLessonText", kind: KindDelete, parents: lesson},
 
 	{group: "course-assignments", name: "list", short: "List a course's assignments", op: "manageListCourseAssignments", parents: course},
 	{group: "course-assignments", name: "get", short: "Show an assignment", op: "manageGetCourseAssignment", parents: course},
