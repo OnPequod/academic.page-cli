@@ -135,7 +135,8 @@ func TestCommandShapes(t *testing.T) {
 	}
 
 	reorder := r.Find("profile-degrees", "reorder")
-	if len(reorder.Body) != 1 || reorder.Body[0].Name != "ids" || reorder.Body[0].Items != "integer" {
+	// ids, plus the optional edit_versions map that makes a reorder conditional.
+	if len(reorder.Body) != 2 || reorder.Body[1].Name != "ids" || reorder.Body[1].Items != "integer" || reorder.Body[0].Name != "edit_versions" || reorder.Body[0].Required {
 		t.Errorf("reorder body: %+v", reorder.Body)
 	}
 

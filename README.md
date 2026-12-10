@@ -48,6 +48,8 @@ academic-page publications import --bibtex-file refs.bib --preview
 academic-page publications import --bibtex-file refs.bib --select 0,smith2024
 academic-page course-lessons list 3         # lessons of course 3
 academic-page lesson-texts create 3 7 --reference-id 12 --required-note "Chapters 4-5"   # lesson 7 reads one of the course's texts
+academic-page homepage-sections list          # the homepage's sections, in order, with their ids
+academic-page homepage-sections update <id> --visible=false   # hide one section, keeping it in the list
 academic-page navigation get header         # the header menu, with each item's target
 academic-page navigation update header --data @menu.json   # replace the whole header menu
 academic-page navigation update header --data '{"items":[{"target":"section:projects","dropdown":"recent","dropdown_limit":6}]}'

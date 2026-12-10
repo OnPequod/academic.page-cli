@@ -4486,9 +4486,12 @@
           },
           "422": {
             "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
           }
         },
-        "description": "The assembled file is checked against the same limits as a single upload: `upload_too_large`, `storage_quota_exceeded`, or `bucket_quota_exceeded`. A file sent as an image (its `content_type` at init) that the image library cannot read, such as a damaged file, answers 422 `media_processing_failed`: the stored parts and anything added to the library are removed, and the site's storage is as it was. Start a new upload to try again. An unknown or expired upload answers 404 `multipart_upload_not_found`, and only then does starting a new upload help. A part list that does not match the parts storage holds, such as a wrong ETag or a part that never arrived, answers 422 `multipart_upload_invalid_parts`: the upload is still open, so send the right list or upload the missing part again. Repeating the same list does not help. A part number listed twice answers 422 `validation_failed`. Completing an upload that already completed, within 24 hours, answers 201 with the same record and stores nothing more.",
+        "description": "The assembled file is checked against the same limits as a single upload: `upload_too_large`, `storage_quota_exceeded`, or `bucket_quota_exceeded`. A file sent as an image (its `content_type` at init) that the image library cannot read, such as a damaged file, answers 422 `media_processing_failed`: the stored parts and anything added to the library are removed, and the site's storage is as it was. Start a new upload to try again. An unknown or expired upload answers 404 `multipart_upload_not_found`, and only then does starting a new upload help. A part list that does not match the parts storage holds, such as a wrong ETag or a part that never arrived, answers 422 `multipart_upload_invalid_parts`: the upload is still open, so send the right list or upload the missing part again. Repeating the same list does not help. A part number listed twice answers 422 `validation_failed`. Completing an upload that already completed, within 24 hours, answers 201 with the same record and stores nothing more. The call is safe to repeat after a timeout, a dropped connection, or 422 `multipart_complete_failed`: the file is added once. While an earlier call for the same upload is still running, this one answers 409 `multipart_upload_in_progress`, and so does abort. Wait a few seconds and send it again.",
         "requestBody": {
           "required": true,
           "content": {
@@ -4534,8 +4537,12 @@
           },
           "422": {
             "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "While a complete call for the upload is still running, abort answers 409 `multipart_upload_in_progress` and changes nothing."
       }
     },
     "/sites/{site}/publications": {
@@ -5524,6 +5531,234 @@
         }
       }
     },
+    "/sites/{site}/homepage/sections": {
+      "get": {
+        "tags": [
+          "Management"
+        ],
+        "summary": "Get the homepage's sections in order, with the section types this site can add",
+        "operationId": "manageGetHomepageSections",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/site"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ManagementHomepageSections"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "description": "Every site type has homepage sections. The list is the one the admin's homepage editor and the dashboard show."
+      },
+      "put": {
+        "tags": [
+          "Management"
+        ],
+        "summary": "Replace the homepage's sections: change, add, remove, and order them in one request",
+        "operationId": "manageUpdateHomepageSections",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/site"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ManagementHomepageSections"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "description": "Sends the whole list in the order to show it. A section sent with its id keeps every field the request leaves out. A section sent without an id is added and needs a type from addable_types. A section left out is removed. Nothing is written unless every section is valid. The first section (a personal or lab site's header, a course's description, a study's overview) stays first and shown whatever is sent. A section the homepage starts with can be hidden but not removed. A newer save answers 409 edit_conflict when edit_version is sent.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManagementHomepageSectionsInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sites/{site}/homepage/sections/order": {
+      "put": {
+        "tags": [
+          "Management"
+        ],
+        "summary": "Put the homepage's sections in a new order",
+        "operationId": "manageReorderHomepageSections",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/site"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ManagementHomepageSections"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "description": "Sections left out keep their order after the ones given. The first section (a personal or lab site's header, a course's description, a study's overview) stays first and shown whatever is sent. A section the homepage starts with can be hidden but not removed. A newer save answers 409 edit_conflict when edit_version is sent.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManagementHomepageSectionOrderInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sites/{site}/homepage/sections/{sectionId}": {
+      "patch": {
+        "tags": [
+          "Management"
+        ],
+        "summary": "Show or hide one homepage section, or change its heading, text, or settings",
+        "operationId": "manageUpdateHomepageSection",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/site"
+          },
+          {
+            "$ref": "#/components/parameters/sectionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ManagementHomepageSections"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "description": "Send only what changes. The other sections are left as they are stored when the write runs. The first section (a personal or lab site's header, a course's description, a study's overview) stays first and shown whatever is sent. A section the homepage starts with can be hidden but not removed. A newer save answers 409 edit_conflict when edit_version is sent.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManagementHomepageSectionInput"
+              }
+            }
+          }
+        }
+      }
+    },
     "/sites/{site}/appearance": {
       "get": {
         "tags": [
@@ -5615,7 +5850,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Send only what changes. A new theme without an accent_color adopts the accent that theme is designed around. A field this site cannot set, such as default_list_view on a course site, is refused.",
+        "description": "Send only what changes. A new theme without an accent_color adopts the accent that theme is designed around. A field this site cannot set, such as default_list_view on a course site, is refused. Send back the edit_version you read: if the theme, colors, list view, or footer were saved since, the answer is 409 edit_conflict and nothing changes.",
         "requestBody": {
           "required": true,
           "content": {
@@ -6598,14 +6833,18 @@
           },
           "422": {
             "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
           }
         },
+        "description": "Send every entry's ID once. With edit_versions, the order is saved only if each entry named there is still at the edit_version given. An entry edited or moved since answers 409 edit_conflict and nothing changes.",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ReorderInput"
+                "$ref": "#/components/schemas/ProfileReorderInput"
               }
             }
           }
@@ -6732,6 +6971,16 @@
           },
           {
             "$ref": "#/components/parameters/degreeId"
+          },
+          {
+            "name": "edit_version",
+            "in": "query",
+            "required": false,
+            "description": "The edit_version you read. A newer save answers 409 edit_conflict and removes nothing. Leave it out to remove the entry regardless.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
           }
         ],
         "responses": {
@@ -6752,8 +7001,12 @@
           },
           "422": {
             "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "With edit_version, the entry is removed only if nobody saved it since you read it. A newer save answers 409 edit_conflict and the entry stays."
       }
     },
     "/sites/{site}/profile/positions": {
@@ -6922,14 +7175,18 @@
           },
           "422": {
             "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
           }
         },
+        "description": "Send every entry's ID once. With edit_versions, the order is saved only if each entry named there is still at the edit_version given. An entry edited or moved since answers 409 edit_conflict and nothing changes.",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ReorderInput"
+                "$ref": "#/components/schemas/ProfileReorderInput"
               }
             }
           }
@@ -7056,6 +7313,16 @@
           },
           {
             "$ref": "#/components/parameters/positionId"
+          },
+          {
+            "name": "edit_version",
+            "in": "query",
+            "required": false,
+            "description": "The edit_version you read. A newer save answers 409 edit_conflict and removes nothing. Leave it out to remove the entry regardless.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
           }
         ],
         "responses": {
@@ -7076,8 +7343,12 @@
           },
           "422": {
             "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "With edit_version, the entry is removed only if nobody saved it since you read it. A newer save answers 409 edit_conflict and the entry stays."
       }
     },
     "/sites/{site}/profile/links": {
@@ -7246,14 +7517,18 @@
           },
           "422": {
             "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
           }
         },
+        "description": "Send every entry's ID once. With edit_versions, the order is saved only if each entry named there is still at the edit_version given. An entry edited or moved since answers 409 edit_conflict and nothing changes.",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ReorderInput"
+                "$ref": "#/components/schemas/ProfileReorderInput"
               }
             }
           }
@@ -7380,6 +7655,16 @@
           },
           {
             "$ref": "#/components/parameters/linkId"
+          },
+          {
+            "name": "edit_version",
+            "in": "query",
+            "required": false,
+            "description": "The edit_version you read. A newer save answers 409 edit_conflict and removes nothing. Leave it out to remove the entry regardless.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
           }
         ],
         "responses": {
@@ -7400,8 +7685,12 @@
           },
           "422": {
             "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "With edit_version, the entry is removed only if nobody saved it since you read it. A newer save answers 409 edit_conflict and the entry stays."
       }
     },
     "/sites/{site}/profile/honors": {
@@ -7570,14 +7859,18 @@
           },
           "422": {
             "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
           }
         },
+        "description": "Send every entry's ID once. With edit_versions, the order is saved only if each entry named there is still at the edit_version given. An entry edited or moved since answers 409 edit_conflict and nothing changes.",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ReorderInput"
+                "$ref": "#/components/schemas/ProfileReorderInput"
               }
             }
           }
@@ -7704,6 +7997,16 @@
           },
           {
             "$ref": "#/components/parameters/honorId"
+          },
+          {
+            "name": "edit_version",
+            "in": "query",
+            "required": false,
+            "description": "The edit_version you read. A newer save answers 409 edit_conflict and removes nothing. Leave it out to remove the entry regardless.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
           }
         ],
         "responses": {
@@ -7724,8 +8027,12 @@
           },
           "422": {
             "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "With edit_version, the entry is removed only if nobody saved it since you read it. A newer save answers 409 edit_conflict and the entry stays."
       }
     },
     "/sites/{site}/profile/service": {
@@ -7894,14 +8201,18 @@
           },
           "422": {
             "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
           }
         },
+        "description": "Send every entry's ID once. With edit_versions, the order is saved only if each entry named there is still at the edit_version given. An entry edited or moved since answers 409 edit_conflict and nothing changes.",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ReorderInput"
+                "$ref": "#/components/schemas/ProfileReorderInput"
               }
             }
           }
@@ -8028,6 +8339,16 @@
           },
           {
             "$ref": "#/components/parameters/serviceRoleId"
+          },
+          {
+            "name": "edit_version",
+            "in": "query",
+            "required": false,
+            "description": "The edit_version you read. A newer save answers 409 edit_conflict and removes nothing. Leave it out to remove the entry regardless.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
           }
         ],
         "responses": {
@@ -8048,8 +8369,12 @@
           },
           "422": {
             "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "With edit_version, the entry is removed only if nobody saved it since you read it. A newer save answers 409 edit_conflict and the entry stays."
       }
     },
     "/sites/{site}/profile/memberships": {
@@ -8218,14 +8543,18 @@
           },
           "422": {
             "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
           }
         },
+        "description": "Send every entry's ID once. With edit_versions, the order is saved only if each entry named there is still at the edit_version given. An entry edited or moved since answers 409 edit_conflict and nothing changes.",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ReorderInput"
+                "$ref": "#/components/schemas/ProfileReorderInput"
               }
             }
           }
@@ -8352,6 +8681,16 @@
           },
           {
             "$ref": "#/components/parameters/membershipId"
+          },
+          {
+            "name": "edit_version",
+            "in": "query",
+            "required": false,
+            "description": "The edit_version you read. A newer save answers 409 edit_conflict and removes nothing. Leave it out to remove the entry regardless.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
           }
         ],
         "responses": {
@@ -8372,8 +8711,12 @@
           },
           "422": {
             "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "With edit_version, the entry is removed only if nobody saved it since you read it. A newer save answers 409 edit_conflict and the entry stays."
       }
     },
     "/sites/{site}/profile/grants": {
@@ -8542,14 +8885,18 @@
           },
           "422": {
             "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
           }
         },
+        "description": "Send every entry's ID once. With edit_versions, the order is saved only if each entry named there is still at the edit_version given. An entry edited or moved since answers 409 edit_conflict and nothing changes.",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ReorderInput"
+                "$ref": "#/components/schemas/ProfileReorderInput"
               }
             }
           }
@@ -8676,6 +9023,16 @@
           },
           {
             "$ref": "#/components/parameters/grantId"
+          },
+          {
+            "name": "edit_version",
+            "in": "query",
+            "required": false,
+            "description": "The edit_version you read. A newer save answers 409 edit_conflict and removes nothing. Leave it out to remove the entry regardless.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
           }
         ],
         "responses": {
@@ -8696,8 +9053,12 @@
           },
           "422": {
             "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "With edit_version, the entry is removed only if nobody saved it since you read it. A newer save answers 409 edit_conflict and the entry stays."
       }
     },
     "/sites/{site}/profile/media-appearances": {
@@ -8866,14 +9227,18 @@
           },
           "422": {
             "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
           }
         },
+        "description": "Send every entry's ID once. With edit_versions, the order is saved only if each entry named there is still at the edit_version given. An entry edited or moved since answers 409 edit_conflict and nothing changes.",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ReorderInput"
+                "$ref": "#/components/schemas/ProfileReorderInput"
               }
             }
           }
@@ -9000,6 +9365,16 @@
           },
           {
             "$ref": "#/components/parameters/mediaAppearanceId"
+          },
+          {
+            "name": "edit_version",
+            "in": "query",
+            "required": false,
+            "description": "The edit_version you read. A newer save answers 409 edit_conflict and removes nothing. Leave it out to remove the entry regardless.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
           }
         ],
         "responses": {
@@ -9020,8 +9395,12 @@
           },
           "422": {
             "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "With edit_version, the entry is removed only if nobody saved it since you read it. A newer save answers 409 edit_conflict and the entry stays."
       }
     },
     "/sites/{site}/profile/mentees": {
@@ -9190,14 +9569,18 @@
           },
           "422": {
             "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
           }
         },
+        "description": "Send every entry's ID once. With edit_versions, the order is saved only if each entry named there is still at the edit_version given. An entry edited or moved since answers 409 edit_conflict and nothing changes.",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ReorderInput"
+                "$ref": "#/components/schemas/ProfileReorderInput"
               }
             }
           }
@@ -9324,6 +9707,16 @@
           },
           {
             "$ref": "#/components/parameters/menteeId"
+          },
+          {
+            "name": "edit_version",
+            "in": "query",
+            "required": false,
+            "description": "The edit_version you read. A newer save answers 409 edit_conflict and removes nothing. Leave it out to remove the entry regardless.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
           }
         ],
         "responses": {
@@ -9344,8 +9737,12 @@
           },
           "422": {
             "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
           }
-        }
+        },
+        "description": "With edit_version, the entry is removed only if nobody saved it since you read it. A newer save answers 409 edit_conflict and the entry stays."
       }
     },
     "/sites/{site}/talks": {
@@ -13389,6 +13786,15 @@
           "type": "string"
         }
       },
+      "sectionId": {
+        "name": "sectionId",
+        "in": "path",
+        "required": true,
+        "description": "A homepage section's id, from GET /homepage/sections.",
+        "schema": {
+          "type": "string"
+        }
+      },
       "per_page": {
         "name": "per_page",
         "in": "query",
@@ -13741,7 +14147,7 @@
           },
           "code": {
             "type": "string",
-            "description": "section_not_enabled (404) means the site does not have the section, on the content and management endpoints alike. One of: missing_api_token, api_key_invalid, account_suspended, missing_ability, unknown_field, api_scope_mismatch, site_not_found, site_disabled, api_access_requires_pro, upload_too_large, storage_quota_exceeded, bucket_quota_exceeded, media_processing_failed, media_upload_failed, idempotency_key_conflict, multipart_upload_not_found, multipart_upload_invalid_parts, section_not_enabled, not_found, invalid_parameter, validation_failed, and the management codes."
+            "description": "section_not_enabled (404) means the site does not have the section, on the content and management endpoints alike. One of: missing_api_token, api_key_invalid, account_suspended, missing_ability, unknown_field, api_scope_mismatch, site_not_found, site_disabled, api_access_requires_pro, upload_too_large, storage_quota_exceeded, bucket_quota_exceeded, media_processing_failed, media_upload_failed, idempotency_key_conflict, multipart_upload_not_found, multipart_upload_invalid_parts, multipart_upload_in_progress, section_not_enabled, not_found, invalid_parameter, validation_failed, and the management codes."
           },
           "errors": {
             "type": "object",
@@ -20458,6 +20864,312 @@
         },
         "additionalProperties": false
       },
+      "ManagementHomepageSections": {
+        "type": "object",
+        "description": "The sections of a site's homepage, in the order the homepage shows them.",
+        "required": [
+          "homepage",
+          "edit_version",
+          "sections",
+          "addable_types"
+        ],
+        "properties": {
+          "homepage": {
+            "type": "string",
+            "enum": [
+              "personal",
+              "lab",
+              "course",
+              "study"
+            ],
+            "description": "Which homepage this is. It decides the section types."
+          },
+          "edit_version": {
+            "type": "integer",
+            "description": "Counts saves of the record that holds the list: the homepage of a personal or lab site, the course of a course site, the study of a study site. Send it back with a write to have a newer save refused with 409 edit_conflict."
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "type",
+                "label",
+                "description",
+                "heading",
+                "visible",
+                "always_first",
+                "removable",
+                "has_text",
+                "content_structured",
+                "content_markdown",
+                "content_html",
+                "settings"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "The section's id, for the order and single-section endpoints."
+                },
+                "type": {
+                  "type": "string",
+                  "description": "What the section shows, such as header, featured_work, links, custom_content (a Text Section), lesson_list, or members."
+                },
+                "label": {
+                  "type": "string",
+                  "description": "The type's name in the admin."
+                },
+                "description": {
+                  "type": "string",
+                  "description": "What a section of this type shows."
+                },
+                "heading": {
+                  "type": "string",
+                  "description": "The heading over the section on the homepage."
+                },
+                "visible": {
+                  "type": "boolean",
+                  "description": "False hides the section from the homepage and keeps it in the list."
+                },
+                "always_first": {
+                  "type": "boolean",
+                  "description": "True for the section that names the site. It is always first and always shown."
+                },
+                "removable": {
+                  "type": "boolean",
+                  "description": "False for a section the homepage starts with, which can be hidden but not removed."
+                },
+                "has_text": {
+                  "type": "boolean",
+                  "description": "True when the section holds text of its own (content_markdown)."
+                },
+                "content_structured": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "description": "Advanced: the section's text as the editor's Tiptap (ProseMirror) document, schema version 1. Null for a section with no text of its own."
+                },
+                "content_markdown": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The section's text as Markdown. Null for a section with no text of its own."
+                },
+                "content_html": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The text rendered as the homepage shows it."
+                },
+                "settings": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "description": "The section's settings by name, which depend on its type: limit (how many items to show, null for the default), show_descriptions, show_dates, show_details, show_materials, show_roles, show_registry_links, and, for a series section, series_id, limit, and show_summaries. Empty for a type with none."
+                }
+              }
+            }
+          },
+          "addable_types": {
+            "type": "array",
+            "description": "The section types this homepage can add now. A type that shows once is left out while the homepage has it.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "label",
+                "description",
+                "has_text",
+                "settings"
+              ],
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "has_text": {
+                  "type": "boolean"
+                },
+                "settings": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The names of the settings a section of this type has."
+                }
+              }
+            }
+          }
+        }
+      },
+      "ManagementHomepageSectionsInput": {
+        "type": "object",
+        "description": "The whole list of homepage sections, in order.",
+        "required": [
+          "sections"
+        ],
+        "properties": {
+          "sections": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The id of a section on the homepage, to keep or change it. Leave out to add a section."
+                },
+                "type": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "For a new section: one of the homepage's addable_types. A section sent with an id keeps its type."
+                },
+                "heading": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 255,
+                  "description": "The heading over the section. It cannot be blank. Leave out to keep it; a new section starts with its type's name."
+                },
+                "visible": {
+                  "type": [
+                    "boolean",
+                    "null"
+                  ],
+                  "description": "False hides the section and keeps it in the list. The first section is always shown."
+                },
+                "content_structured": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "description": "Advanced: the section's text as a Tiptap (ProseMirror) document, schema version 1. Most clients send content_markdown. Send one or the other. Only a section whose has_text is true takes text."
+                },
+                "content_markdown": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 1000000,
+                  "description": "The section's text as Markdown, converted on the server. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language (Quarto's ```{r} names the language too, and Pandoc's ```{.r source=\"https://github.com/…/priors.R\" filename=\"priors.R\"} links the block to where its code lives, with filename as the link's text), horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is plain text with links. It keeps its hard line breaks and its paragraphs. Other formatting in a note is dropped. Raw HTML is kept as plain text. Null clears the text. Only a section whose has_text is true takes text."
+                },
+                "settings": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": true,
+                  "description": "Settings to change, by name. Those left out keep their values. A name the section's type does not have, or a value out of range, is refused."
+                }
+              }
+            }
+          },
+          "edit_version": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "The edit_version you read. A newer save answers 409 edit_conflict and writes nothing. Leave it out, or send null, to save regardless."
+          }
+        },
+        "additionalProperties": false
+      },
+      "ManagementHomepageSectionOrderInput": {
+        "type": "object",
+        "description": "The ids of the homepage's sections in the order to show them.",
+        "required": [
+          "ids"
+        ],
+        "properties": {
+          "ids": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "string"
+            }
+          },
+          "edit_version": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "The edit_version you read. A newer save answers 409 edit_conflict and writes nothing. Leave it out, or send null, to save regardless."
+          }
+        },
+        "additionalProperties": false
+      },
+      "ManagementHomepageSectionInput": {
+        "type": "object",
+        "description": "The fields of one homepage section to change.",
+        "properties": {
+          "heading": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 255,
+            "description": "The heading over the section. It cannot be blank. Leave out to keep it; a new section starts with its type's name."
+          },
+          "visible": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "False hides the section and keeps it in the list. The first section is always shown."
+          },
+          "content_structured": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Advanced: the section's text as a Tiptap (ProseMirror) document, schema version 1. Most clients send content_markdown. Send one or the other. Only a section whose has_text is true takes text."
+          },
+          "content_markdown": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000000,
+            "description": "The section's text as Markdown, converted on the server. Supported: CommonMark with GFM strikethrough and tables: paragraphs, headings (levels 2 to 4: # becomes ## because the title is the only first-level heading, and levels 5 and 6 become 4), bold, italic, strikethrough, inline code, links (http, https, and mailto only; other links keep only their text), bulleted and numbered lists (nested, with a start number), quotes, fenced and indented code with a language (Quarto's ```{r} names the language too, and Pandoc's ```{.r source=\"https://github.com/…/priors.R\" filename=\"priors.R\"} links the block to where its code lives, with filename as the link's text), horizontal rules, and hard line breaks. GFM tables use the first row as the header. A Markdown image for a file in the site's Media Library (by address or as media:ID, such as ![A chart](media:123)) becomes an image. Wrapped in a link, the image links there. Any other image becomes a link to its address because a document only shows files from the site's Media Library. A URL alone on a line for a public or unlisted Framework model, table, test, figure, or chart becomes that artifact. The server fetches it from Framework once and stores it. Equations use $…$ in a line of text and $$…$$ on their own line or lines for LaTeX (\\$ writes a dollar sign). Tabs use Quarto's syntax: a ::: {.panel-tabset} line, a heading for each tab followed by its content, and a closing ::: line. Each heading at the level of the first heading starts a tab and is its label. When a reader picks a tab, other tabsets with a tab of the same name switch to it; ::: {.panel-tabset sync=\"false\"} turns that off for one tabset. Tabsets sit at the top level of a document. Footnotes use Pandoc's syntax: text[^1] with a [^1]: definition anywhere in the document, or an inline ^[note]. A note is plain text with links. It keeps its hard line breaks and its paragraphs. Other formatting in a note is dropped. Raw HTML is kept as plain text. Null clears the text. Only a section whose has_text is true takes text."
+          },
+          "settings": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": true,
+            "description": "Settings to change, by name. Those left out keep their values. A name the section's type does not have, or a value out of range, is refused."
+          },
+          "edit_version": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "The edit_version you read. A newer save answers 409 edit_conflict and writes nothing. Leave it out, or send null, to save regardless."
+          }
+        },
+        "additionalProperties": false
+      },
       "ManagementNavigation": {
         "type": "object",
         "description": "A menu as the site shows it, top level first, each item with its submenu.",
@@ -20719,6 +21431,7 @@
         "type": "object",
         "description": "Current appearance settings and available theme and color choices.",
         "required": [
+          "edit_version",
           "theme",
           "accent_color",
           "default_list_view",
@@ -20726,6 +21439,10 @@
           "choices"
         ],
         "properties": {
+          "edit_version": {
+            "type": "integer",
+            "description": "Counts saves of these settings (theme, accent color, list view, footer) in the admin or the API. Other changes to the site do not move it. Send it back with a write to have a newer save refused with 409 edit_conflict."
+          },
           "theme": {
             "type": "string",
             "description": "The theme's value, one of choices.themes."
@@ -20900,6 +21617,14 @@
           "show_platform_credit": {
             "type": "boolean",
             "description": "Only on a plan that lets the owner hide the credit."
+          },
+          "edit_version": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "The edit_version you read. A newer save answers 409 edit_conflict and writes nothing. Leave it out, or send null, to save regardless."
           }
         },
         "additionalProperties": false
@@ -21568,6 +22293,33 @@
             },
             "minItems": 1,
             "description": "Talk or publication IDs, in the order you want them"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ProfileReorderInput": {
+        "type": "object",
+        "description": "Every entry's ID, once each, in the new order.",
+        "required": [
+          "ids"
+        ],
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "edit_versions": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Optional. The edit_version you read for each entry, by its ID, such as {\"12\": 3, \"15\": 1}. An entry that was edited or moved since answers 409 edit_conflict and nothing changes. Entries left out are not checked."
           }
         },
         "additionalProperties": false

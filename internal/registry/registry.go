@@ -184,6 +184,7 @@ var Groups = []Group{
 	{"profile-mentees", "Students and trainees advised (the Teaching page's Mentoring section)"},
 	{"navigation", "The header and footer menus"},
 	{"appearance", "The theme, accent color, list view, and footer"},
+	{"homepage-sections", "The homepage's sections: which show, in what order, and their headings, text, and settings"},
 	{"posts", "Blog posts"},
 	{"post-series", "Series: posts grouped on a page of their own, with an introduction and the posts in order"},
 	{"post-settings", "Settings for all posts, such as the RSS feed"},
@@ -239,6 +240,11 @@ var table = []entry{
 
 	{group: "appearance", name: "get", short: "Show the theme, accent color, list view, and footer, with the themes and colors this site can choose", op: "manageGetAppearance"},
 	{group: "appearance", name: "update", short: "Change the theme, accent color, list view, or footer (a new theme adopts its own accent unless you set one)", op: "manageUpdateAppearance", kind: KindWrite},
+
+	{group: "homepage-sections", name: "list", short: "List the homepage's sections in order, with the section types this site can add", op: "manageGetHomepageSections"},
+	{group: "homepage-sections", name: "set", short: "Replace the homepage's sections: change, add, remove, and order them in one request", op: "manageUpdateHomepageSections", kind: KindWrite},
+	{group: "homepage-sections", name: "reorder", short: "Put the homepage's sections in a new order", op: "manageReorderHomepageSections", kind: KindWrite},
+	{group: "homepage-sections", name: "update", short: "Show or hide one homepage section, or change its heading, text, or settings", op: "manageUpdateHomepageSection", kind: KindWrite},
 
 	{group: "profile-cv", name: "get", short: "Show the CV file attached to the profile", op: "manageGetProfileCv"},
 	{group: "profile-cv", name: "set", short: "Attach a media file as the profile's CV", op: "manageSetProfileCv", kind: KindWrite},
